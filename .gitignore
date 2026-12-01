@@ -8,13 +8,13 @@ __pycache__/
 # Secrets
 .env
 
-# Generated data (rebuild with: python -m scripts.ingest)
+# Raw pages stay local — rebuild with: python -m scripts.ingest --force
 data/raw/*
 !data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-data/chroma/*
-!data/chroma/.gitkeep
+
+# data/processed and data/chroma are committed on purpose: they hold the
+# 81-chunk corpus and the built Chroma index, so a fresh clone or deployment
+# can answer questions without re-fetching Groww or re-embedding anything.
 
 # OS
 .DS_Store

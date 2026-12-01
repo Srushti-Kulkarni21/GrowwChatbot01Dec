@@ -74,6 +74,16 @@ verified demo mode in this repository. Add a key from
 <https://console.groq.com/keys> to enable LLM-written answers with the same
 guardrails and citation enforcement.
 
+### Deploying
+
+The built index (`data/processed/`, `data/chroma/`) is committed, so a host needs
+no ingest step — clone, install and start the FastAPI app. On a read-only
+filesystem (Vercel, Lambda) `groww_rag/runtime.py` copies the Chroma index to the
+platform temp directory on first use and points the ONNX cache there too. The very
+first query on a fresh instance may take ~20 s while all-MiniLM-L6-v2 (~90 MB)
+downloads; after that it is cached for the instance. Hosts with a normal disk
+(Render, Fly, a VPS) skip both copies.
+
 ---
 
 ## Corpus — exactly five pages

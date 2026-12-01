@@ -1,0 +1,8 @@
+{
+  "built_at": "2026-11-29T05:23:36+00:00",
+  "chunks": 81,
+  "dimension": 384,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "collection": "hdfc_mf_facts",
+  "chroma_dir": "data/chroma"
+}

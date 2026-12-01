@@ -12,11 +12,20 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any
 
-from .config import INDEX_MANIFEST_PATH, Settings, get_settings
+from .config import INDEX_MANIFEST_PATH, ROOT, Settings, get_settings
 from .models import Chunk
+from .runtime import writable_chroma_dir, writable_embedder_cache
 
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 EMBEDDING_DIM = 384
+
+
+def _display_path(path) -> str:
+    """Store project-relative paths in the manifest so it stays portable."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
 
 
 @lru_cache(maxsize=1)
@@ -24,6 +33,9 @@ def get_embedder():
     """Return the all-MiniLM-L6-v2 embedding function (downloaded once)."""
     from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 
+    cache = writable_embedder_cache(ONNXMiniLM_L6_V2.DOWNLOAD_PATH)
+    if cache is not None:
+        ONNXMiniLM_L6_V2.DOWNLOAD_PATH = cache
     return ONNXMiniLM_L6_V2()
 
 
@@ -37,9 +49,9 @@ def get_client(settings: Settings | None = None):
     from chromadb.config import Settings as ChromaSettings
 
     cfg = settings or get_settings()
-    cfg.chroma_dir.mkdir(parents=True, exist_ok=True)
+    path = writable_chroma_dir(cfg.chroma_dir)
     return chromadb.PersistentClient(
-        path=str(cfg.chroma_dir),
+        path=str(path),
         settings=ChromaSettings(anonymized_telemetry=False),
     )
 
@@ -87,7 +99,7 @@ def build_index(
         "dimension": dimension or EMBEDDING_DIM,
         "embedding_model": EMBEDDING_MODEL,
         "collection": cfg.collection_name,
-        "chroma_dir": str(cfg.chroma_dir),
+        "chroma_dir": _display_path(cfg.chroma_dir),
     }
     INDEX_MANIFEST_PATH.write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
