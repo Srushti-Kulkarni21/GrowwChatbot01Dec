@@ -1,0 +1,12 @@
+# GrowwChatbot — pinned runtime dependencies (Python 3.12)
+beautifulsoup4==4.15.0
+chromadb==1.5.9
+fastapi==0.165.0
+httpx==0.29.0
+lxml==6.2.0
+numpy==2.5.5
+onnxruntime==1.32.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+tokenizers==0.23.3
+uvicorn[standard]==0.55.0

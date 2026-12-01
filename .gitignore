@@ -1,0 +1,21 @@
+# Python / local toolchain
+.venv/
+.tools/
+__pycache__/
+*.pyc
+*.pyo
+
+# Secrets
+.env
+
+# Generated data (rebuild with: python -m scripts.ingest)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/chroma/*
+!data/chroma/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db

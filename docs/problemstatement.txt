@@ -1,0 +1,63 @@
+GrowwChatbot — Problem Statement
+================================
+
+Project
+-------
+A facts-only FAQ assistant for HDFC Mutual Fund schemes, built on the Groww app
+(https://groww.in/). It answers factual questions about mutual fund schemes —
+expense ratio, exit load, minimum SIP, ELSS lock-in, riskometer, benchmark and
+how to get statements — using only official public Groww pages. Every answer
+carries one source link. No investment advice.
+
+Who it helps
+------------
+- Retail users comparing mutual fund schemes.
+- Support and content teams answering repetitive MF questions.
+
+Corpus (official public pages only)
+-----------------------------------
+AMC: HDFC Mutual Fund.
+
+#  Page                                                    URL
+1  AMC overview — HDFC Mutual Fund                          https://groww.in/mutual-funds/amc/hdfc-mutual-funds
+2  Large Cap — HDFC Large Cap Fund Direct Growth            https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth
+3  Flexi Cap — HDFC Flexi Cap Direct Plan Growth            https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth
+4  ELSS — HDFC ELSS Tax Saver Fund Direct Plan Growth       https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth
+5  Mid Cap — HDFC Mid Cap Fund Direct Growth                https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth
+
+Constraint: do not crawl or scrape links inside these pages. Only these five
+pages are loaded.
+
+What to build
+-------------
+A working prototype that:
+- Answers factual queries only, e.g. "Expense ratio of HDFC Flexi Cap?",
+  "ELSS lock-in?", "Minimum SIP?", "Exit load?", "Riskometer/benchmark?",
+  "How to download the capital-gains statement?".
+- Shows one clear citation link in every answer.
+- Refuses opinionated / portfolio questions (e.g. "Should I buy or sell?")
+  with a polite facts-only message and a relevant educational link.
+- Has a beautiful, professional, Groww-style UI: a Claude/ChatGPT-like layout
+  with answers on top and the question input at the bottom, a welcome line,
+  three example questions, and the note "Facts-only. No investment advice."
+
+Key constraints
+---------------
+- Public sources only. No app back-end screenshots, no third-party blogs.
+- No PII. Never accept or store PAN, Aadhaar, account numbers, OTPs, emails or
+  phone numbers.
+- No performance claims. Do not compute or compare returns; point to the
+  official factsheet / source page if asked.
+- Clarity and transparency: answers are at most 3 sentences and include
+  "Last updated from sources: <date>".
+
+Technical notes
+---------------
+- RAG stages must be explicit: Loading, Chunking, Embedding, Retrieval.
+  Each stage is a separate implementation phase and a separate module.
+- Chunking strategy: chosen by the coding agent (structure-aware fact cards +
+  section chunks).
+- Embedding model: all-MiniLM-L6-v2 (384-dim).
+- Vector DB: ChromaDB.
+- LLM: Groq (https://console.groq.com/keys), model qwen/qwen3.8-27b.
+- Demo project: reliability and transparent sourcing matter more than breadth.

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Groww MF Facts Assistant</title>
+    <meta
+      name="description"
+      content="Facts-only FAQ assistant for HDFC Mutual Fund schemes, built from five official Groww pages. No investment advice."
+    />
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">g</span>
+          <span class="brand-word">groww</span>
+        </div>
+        <p class="side-tag">MF Facts Assistant</p>
+
+        <div class="side-block">
+          <p class="side-label">In scope · HDFC Mutual Fund</p>
+          <button class="scope-item" type="button" data-question="What is the total AUM of HDFC Mutual Fund?">
+            <span class="scope-name">HDFC Mutual Fund</span><span class="scope-meta">AMC</span>
+          </button>
+          <button class="scope-item" type="button" data-question="What is the expense ratio of HDFC Large Cap Fund?">
+            <span class="scope-name">HDFC Large Cap Fund</span><span class="scope-meta">Large Cap</span>
+          </button>
+          <button class="scope-item" type="button" data-question="What is the expense ratio of HDFC Flexi Cap Fund?">
+            <span class="scope-name">HDFC Flexi Cap Fund</span><span class="scope-meta">Flexi Cap</span>
+          </button>
+          <button class="scope-item" type="button" data-question="What is the lock-in period for HDFC ELSS Tax Saver Fund?">
+            <span class="scope-name">HDFC ELSS Tax Saver</span><span class="scope-meta">ELSS</span>
+          </button>
+          <button class="scope-item" type="button" data-question="What is the expense ratio of HDFC Mid Cap Fund?">
+            <span class="scope-name">HDFC Mid Cap Fund</span><span class="scope-meta">Mid Cap</span>
+          </button>
+        </div>
+
+        <div class="side-block">
+          <p class="side-label">How it works</p>
+          <ol class="pipe">
+            <li><span class="pipe-num">1</span><span>Loading<em>5 official pages</em></span></li>
+            <li><span class="pipe-num">2</span><span>Chunking<em>fact cards + sections</em></span></li>
+            <li><span class="pipe-num">3</span><span>Embedding<em>all-MiniLM-L6-v2</em></span></li>
+            <li><span class="pipe-num">4</span><span>Retrieval<em>ChromaDB cosine</em></span></li>
+            <li><span class="pipe-num">5</span><span>Answer<em>Groq + one citation</em></span></li>
+          </ol>
+        </div>
+
+        <div class="side-note">
+          <strong>Facts-only.</strong> No investment advice. Every answer cites one official
+          Groww page.
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="topbar-brand">
+            <span class="brand-mark small" aria-hidden="true">g</span>
+            <span class="topbar-title">MF Facts Assistant</span>
+            <span class="badge">Facts-only</span>
+          </div>
+          <div class="topbar-actions">
+            <span class="status"><span class="dot"></span><span id="status-text">5 official pages</span></span>
+            <button class="new-chat" id="new-chat" type="button">New chat</button>
+          </div>
+        </header>
+
+        <div class="chat-scroll" id="chat-scroll">
+          <section class="welcome" id="welcome">
+            <div class="hero-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.4-.7L3 21l1.8-5.1A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
+            </div>
+            <p class="eyebrow">HDFC Mutual Fund · facts only</p>
+            <h1>Ask about HDFC Mutual Fund schemes</h1>
+            <p class="welcome-sub">
+              Expense ratio, exit load, minimum SIP, ELSS lock-in, riskometer, benchmark and
+              statements — answered from five official Groww pages, with a source link every time.
+            </p>
+            <div class="examples">
+              <button class="example" type="button" data-question="What is the expense ratio of HDFC Flexi Cap Fund?">
+                <span class="example-tag">Expense ratio</span>
+                <span class="example-q">What is the expense ratio of HDFC Flexi Cap Fund?</span>
+                <span class="example-arrow">Ask this →</span>
+              </button>
+              <button class="example" type="button" data-question="What is the lock-in period for HDFC ELSS Tax Saver Fund?">
+                <span class="example-tag">ELSS lock-in</span>
+                <span class="example-q">What is the lock-in period for HDFC ELSS Tax Saver Fund?</span>
+                <span class="example-arrow">Ask this →</span>
+              </button>
+              <button class="example" type="button" data-question="How do I download my capital gains statement?">
+                <span class="example-tag">Statements</span>
+                <span class="example-q">How do I download my capital gains statement?</span>
+                <span class="example-arrow">Ask this →</span>
+              </button>
+            </div>
+            <p class="welcome-note">Facts-only. No investment advice.</p>
+          </section>
+
+          <div class="messages" id="messages" aria-live="polite"></div>
+        </div>
+
+        <div class="composer-wrap">
+          <form class="composer" id="composer">
+            <label class="sr-only" for="input">Ask a question about an HDFC Mutual Fund scheme</label>
+            <textarea
+              id="input"
+              rows="1"
+              maxlength="600"
+              placeholder="Ask about expense ratio, exit load, lock-in…"
+              autocomplete="off"
+            ></textarea>
+            <button class="send" id="send" type="submit" aria-label="Send question">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+          <p class="disclaimer">
+            <strong>Facts-only. No investment advice.</strong> Answers come from official Groww
+            pages for HDFC Mutual Fund schemes. Never share PAN, Aadhaar, account numbers, OTPs,
+            emails or phone numbers.
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <div class="scrim" id="scrim"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
