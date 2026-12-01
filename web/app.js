@@ -3,9 +3,12 @@
   "use strict";
 
   const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
   const els = {
-    sidebar: $("#sidebar"),
+    root: document.documentElement,
+    rail: $("#sidebar"),
+    railClose: $("#rail-close"),
     menuBtn: $("#menu-btn"),
     scrim: $("#scrim"),
     newChat: $("#new-chat"),
@@ -17,6 +20,12 @@
     scroll: $("#chat-scroll"),
     statusText: $("#status-text"),
     statusDot: $(".status .dot"),
+    themeToggle: $("#theme-toggle"),
+    drawer: $("#sources-drawer"),
+    sourcesOpen: $("#sources-open"),
+    sourcesTop: $("#sources-top"),
+    sourcesClose: $("#sources-close"),
+    chipRow: $("#chip-row"),
   };
 
   const state = {
@@ -24,6 +33,8 @@
     started: false,
     history: [],
     requestSeq: 0,
+    panel: null,
+    opener: null,
   };
 
   const REFUSAL_KINDS = new Set([
@@ -48,6 +59,17 @@
     scope: "Coverage note",
   };
 
+  const ICONS = {
+    copy:
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+    chevron:
+      '<svg class="trace-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    link:
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></svg>',
+    alert:
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>',
+  };
+
   /* ------------------------------------------------------------------ */
   /* Helpers                                                             */
   /* ------------------------------------------------------------------ */
@@ -55,11 +77,16 @@
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => {
       switch (char) {
-        case "&": return "&amp;";
-        case "<": return "&lt;";
-        case ">": return "&gt;";
-        case '"': return "&quot;";
-        default: return "&#39;";
+        case "&":
+          return "&amp;";
+        case "<":
+          return "&lt;";
+        case ">":
+          return "&gt;";
+        case '"':
+          return "&quot;";
+        default:
+          return "&#39;";
       }
     });
   }
@@ -68,11 +95,12 @@
     const safe = escapeHtml(text);
     return safe
       .split(/\n{2,}/)
-      .map((block) =>
-        `<p>${block
-          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/`([^`]+)`/g, "<code>$1</code>")
-          .replace(/\n/g, "<br>")}</p>`
+      .map(
+        (block) =>
+          `<p>${block
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/`([^`]+)`/g, "<code>$1</code>")
+            .replace(/\n/g, "<br>")}</p>`
       )
       .join("");
   }
@@ -92,8 +120,102 @@
 
   function autoGrow() {
     els.input.style.height = "auto";
-    els.input.style.height = `${Math.min(els.input.scrollHeight, 160)}px`;
+    els.input.style.height = `${Math.min(els.input.scrollHeight, 150)}px`;
   }
+
+  /* ------------------------------------------------------------------ */
+  /* Panels (mobile rail + sources drawer)                               */
+  /* ------------------------------------------------------------------ */
+
+  function syncScrim() {
+    els.scrim.classList.toggle("show", Boolean(state.panel));
+  }
+
+  const narrow = window.matchMedia("(max-width: 1120px)");
+
+  function syncRailInert() {
+    els.rail.inert = narrow.matches && !els.rail.classList.contains("open");
+  }
+
+  narrow.addEventListener("change", syncRailInert);
+
+  function closePanel() {
+    const active = document.activeElement;
+    const wasInside = els.rail.contains(active) || els.drawer.contains(active);
+    const opener = state.opener;
+    els.rail.classList.remove("open");
+    els.drawer.classList.remove("open");
+    els.drawer.setAttribute("aria-hidden", "true");
+    els.drawer.inert = true;
+    els.menuBtn.setAttribute("aria-expanded", "false");
+    state.panel = null;
+    syncScrim();
+    syncRailInert();
+    if (wasInside) {
+      const target = opener && opener.isConnected && opener.offsetParent ? opener : els.menuBtn;
+      target.focus();
+      state.opener = null;
+    }
+  }
+
+  function openPanel(name) {
+    closePanel();
+    state.opener = document.activeElement;
+    state.panel = name;
+    if (name === "rail") {
+      els.rail.classList.add("open");
+      els.rail.inert = false;
+      els.menuBtn.setAttribute("aria-expanded", "true");
+      els.railClose.focus();
+    } else {
+      els.drawer.classList.add("open");
+      els.drawer.setAttribute("aria-hidden", "false");
+      els.drawer.inert = false;
+      els.sourcesClose.focus();
+    }
+    syncScrim();
+    syncRailInert();
+  }
+
+  els.menuBtn.addEventListener("click", () => {
+    if (state.panel === "rail") closePanel();
+    else openPanel("rail");
+  });
+
+  els.railClose.addEventListener("click", closePanel);
+  els.scrim.addEventListener("click", closePanel);
+
+  els.sourcesOpen.addEventListener("click", () => openPanel("drawer"));
+  els.sourcesTop?.addEventListener("click", () => openPanel("drawer"));
+  els.sourcesClose.addEventListener("click", closePanel);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.panel) closePanel();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Theme                                                               */
+  /* ------------------------------------------------------------------ */
+
+  function applyTheme(theme, persist = true) {
+    els.root.setAttribute("data-theme", theme);
+    if (persist) {
+      try {
+        localStorage.setItem("groww-theme", theme);
+      } catch {
+        /* storage unavailable */
+      }
+    }
+    const label = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+    els.themeToggle.setAttribute("aria-label", label);
+    els.themeToggle.setAttribute("title", label);
+  }
+
+  els.themeToggle.addEventListener("click", () => {
+    applyTheme(els.root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  applyTheme(els.root.getAttribute("data-theme") || "dark", false);
 
   /* ------------------------------------------------------------------ */
   /* Message rendering                                                   */
@@ -102,10 +224,7 @@
   function addUserMessage(text) {
     const node = document.createElement("article");
     node.className = "msg user";
-    node.innerHTML = `
-      <div class="avatar" aria-hidden="true">You</div>
-      <div class="bubble">${escapeHtml(text)}</div>
-    `;
+    node.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
     els.messages.appendChild(node);
     scrollToBottom();
   }
@@ -115,10 +234,11 @@
     node.className = "msg assistant";
     node.innerHTML = `
       <div class="avatar" aria-hidden="true">g</div>
-      <div class="bubble">
-        <div class="msg-name">Facts assistant</div>
-        <div class="typing" aria-label="Searching official pages">
-          <span></span><span></span><span></span>
+      <div class="body">
+        <div class="who"><span class="who-name">Facts assistant</span></div>
+        <div class="thinking" aria-label="Searching official pages">
+          <span class="thinking-dots"><span></span><span></span><span></span></span>
+          Searching 5 official pages…
         </div>
       </div>
     `;
@@ -131,12 +251,7 @@
     if (!citation || !citation.url) return "";
     return `
       <a class="citation" href="${escapeHtml(citation.url)}" target="_blank" rel="noopener noreferrer">
-        <span class="citation-icon" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/>
-            <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/>
-          </svg>
-        </span>
+        <span class="citation-icon" aria-hidden="true">${ICONS.link}</span>
         <span class="citation-body">
           <span class="citation-label">${escapeHtml(citation.label || "Official source")}</span>
           <span class="citation-title">${escapeHtml(citation.title || "Source")}</span>
@@ -176,42 +291,71 @@
       .join("");
 
     return `
-      <div class="trace">
-        <details>
-          <summary>How this answer was built</summary>
-          <ol class="stages">${stageItems}</ol>
-          ${hitItems ? `<p class="trace-sub">Retrieved context</p><ul class="hits">${hitItems}</ul>` : ""}
-        </details>
-      </div>
+      <details class="trace">
+        <summary>${ICONS.chevron} How this answer was built</summary>
+        <ol class="stages">${stageItems}</ol>
+        ${hitItems ? `<p class="trace-sub">Retrieved context</p><ul class="hits">${hitItems}</ul>` : ""}
+      </details>
     `;
+  }
+
+  function copyText(text) {
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      if (ok) return Promise.resolve(true);
+    } catch {
+      /* fall through to the async clipboard */
+    }
+    return navigator.clipboard
+      .writeText(text)
+      .then(() => true)
+      .catch(() => false);
   }
 
   function addAssistantMessage(data) {
     const kind = data.kind || "answer";
+    const refusal = REFUSAL_KINDS.has(kind);
     const node = document.createElement("article");
-    node.className = `msg assistant${REFUSAL_KINDS.has(kind) ? " refusal" : ""}`;
+    node.className = "msg assistant";
 
-    const metaParts = [
-      `<span>Last updated from sources: ${escapeHtml(data.last_updated || "—")}</span>`,
-      `<span class="sep" aria-hidden="true"></span>`,
-      `<span>${escapeHtml(data.used_fallback ? "Composed from sources" : data.model || "Grounded answer")}</span>`,
-    ];
+    const answerBlock = refusal
+      ? `<div class="notice">${ICONS.alert}<div>${renderAnswer(data.answer || "")}</div></div>`
+      : `<div class="answer">${renderAnswer(data.answer || "")}</div>`;
+
+    const modelLabel = data.used_fallback
+      ? "Composed from sources"
+      : data.model || "Grounded answer";
 
     node.innerHTML = `
       <div class="avatar" aria-hidden="true">g</div>
-      <div class="bubble">
-        <div class="msg-name">${escapeHtml(KIND_LABEL[kind] || "Facts assistant")}</div>
-        <div class="answer">${renderAnswer(data.answer || "")}</div>
+      <div class="body">
+        <div class="who">
+          <span class="who-name">${escapeHtml(KIND_LABEL[kind] || "Facts assistant")}</span>
+          ${kind === "answer" || kind === "greeting" ? '<span class="who-kind">Facts-only</span>' : ""}
+        </div>
+        ${answerBlock}
         ${citationHtml(data.citation)}
-        <div class="answer-meta">
-          ${metaParts.join("")}
-          <button class="copy-btn" type="button" data-copy>Copy</button>
+        <div class="msg-meta">
+          <span>Last updated from sources: ${escapeHtml(data.last_updated || "—")}</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span>${escapeHtml(modelLabel)}</span>
+          <button class="meta-btn" type="button" data-copy>${ICONS.copy}<span>Copy</span></button>
         </div>
         ${traceHtml(data)}
       </div>
     `;
 
     const copyBtn = node.querySelector("[data-copy]");
+    const copyLabel = copyBtn.querySelector("span");
     copyBtn.addEventListener("click", async () => {
       const citation = data.citation || {};
       const payload = [
@@ -222,13 +366,14 @@
         "Facts-only. No investment advice.",
       ].join("\n");
       try {
-        await navigator.clipboard.writeText(payload);
-        copyBtn.textContent = "Copied";
-        window.setTimeout(() => { copyBtn.textContent = "Copy"; }, 1600);
+        const ok = await copyText(payload);
+        copyLabel.textContent = ok ? "Copied" : "Copy failed";
       } catch {
-        copyBtn.textContent = "Copy failed";
-        window.setTimeout(() => { copyBtn.textContent = "Copy"; }, 1600);
+        copyLabel.textContent = "Copy failed";
       }
+      window.setTimeout(() => {
+        copyLabel.textContent = "Copy";
+      }, 1600);
     });
 
     els.messages.appendChild(node);
@@ -237,13 +382,18 @@
 
   function addErrorMessage(message) {
     const node = document.createElement("article");
-    node.className = "msg assistant refusal";
+    node.className = "msg assistant";
     node.innerHTML = `
       <div class="avatar" aria-hidden="true">g</div>
-      <div class="bubble">
-        <div class="msg-name">Connection issue</div>
-        <p class="error-note">${escapeHtml(message || "The assistant is unavailable right now. Please try again.")}</p>
-        <button class="new-chat" type="button" data-retry>Try again</button>
+      <div class="body">
+        <div class="who"><span class="who-name">Connection issue</span></div>
+        <div class="notice">
+          ${ICONS.alert}
+          <div>
+            <div>${escapeHtml(message || "The assistant is unavailable right now. Please try again.")}</div>
+            <button class="btn-ghost retry" type="button" data-retry>Try again</button>
+          </div>
+        </div>
       </div>
     `;
     node.querySelector("[data-retry]").addEventListener("click", () => {
@@ -324,11 +474,19 @@
     }
   });
 
-  document.querySelectorAll("[data-question]").forEach((button) => {
+  $$("[data-question]").forEach((button) => {
     button.addEventListener("click", () => {
       const question = button.getAttribute("data-question") || "";
-      closeSidebar();
+      closePanel();
       send(question);
+    });
+  });
+
+  $$("[data-fill]").forEach((button) => {
+    button.addEventListener("click", () => {
+      els.input.value = button.getAttribute("data-fill") || "";
+      autoGrow();
+      els.input.focus();
     });
   });
 
@@ -341,31 +499,9 @@
     els.welcome.hidden = false;
     els.input.value = "";
     autoGrow();
-    closeSidebar();
+    closePanel();
     els.input.focus();
     els.scroll.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  function openSidebar() {
-    els.sidebar.classList.add("open");
-    els.scrim.classList.add("show");
-    els.menuBtn.setAttribute("aria-expanded", "true");
-  }
-
-  function closeSidebar() {
-    els.sidebar.classList.remove("open");
-    els.scrim.classList.remove("show");
-    els.menuBtn.setAttribute("aria-expanded", "false");
-  }
-
-  els.menuBtn.addEventListener("click", () => {
-    if (els.sidebar.classList.contains("open")) closeSidebar();
-    else openSidebar();
-  });
-  els.scrim.addEventListener("click", closeSidebar);
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeSidebar();
   });
 
   /* ------------------------------------------------------------------ */
@@ -385,7 +521,7 @@
         ? `${health.chunks} chunks · 5 pages`
         : "5 pages · extractive mode";
       els.statusDot.classList.remove("warn");
-      els.statusText.title = health.llm_configured
+      els.statusText.parentElement.title = health.llm_configured
         ? `LLM: ${health.llm_model}`
         : "No GROQ_API_KEY configured — answers are composed directly from sources.";
     } catch {
@@ -396,5 +532,6 @@
 
   autoGrow();
   els.input.focus();
+  syncRailInert();
   checkHealth();
 })();

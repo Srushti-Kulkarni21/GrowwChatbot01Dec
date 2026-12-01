@@ -1,135 +1,244 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Groww MF Facts Assistant</title>
+    <meta name="color-scheme" content="dark light" />
     <meta
       name="description"
       content="Facts-only FAQ assistant for HDFC Mutual Fund schemes, built from five official Groww pages. No investment advice."
     />
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/static/styles.css" />
+    <script>
+      // Set the theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var saved = localStorage.getItem("groww-theme");
+          var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (error) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
   </head>
   <body>
     <div class="app">
-      <aside class="sidebar" id="sidebar">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">g</span>
-          <span class="brand-word">groww</span>
-        </div>
-        <p class="side-tag">MF Facts Assistant</p>
-
-        <div class="side-block">
-          <p class="side-label">In scope · HDFC Mutual Fund</p>
-          <button class="scope-item" type="button" data-question="What is the total AUM of HDFC Mutual Fund?">
-            <span class="scope-name">HDFC Mutual Fund</span><span class="scope-meta">AMC</span>
-          </button>
-          <button class="scope-item" type="button" data-question="What is the expense ratio of HDFC Large Cap Fund?">
-            <span class="scope-name">HDFC Large Cap Fund</span><span class="scope-meta">Large Cap</span>
-          </button>
-          <button class="scope-item" type="button" data-question="What is the expense ratio of HDFC Flexi Cap Fund?">
-            <span class="scope-name">HDFC Flexi Cap Fund</span><span class="scope-meta">Flexi Cap</span>
-          </button>
-          <button class="scope-item" type="button" data-question="What is the lock-in period for HDFC ELSS Tax Saver Fund?">
-            <span class="scope-name">HDFC ELSS Tax Saver</span><span class="scope-meta">ELSS</span>
-          </button>
-          <button class="scope-item" type="button" data-question="What is the expense ratio of HDFC Mid Cap Fund?">
-            <span class="scope-name">HDFC Mid Cap Fund</span><span class="scope-meta">Mid Cap</span>
+      <aside class="rail" id="sidebar">
+        <div class="rail-head">
+          <a class="brand" href="/" aria-label="Groww facts assistant home">
+            <span class="brand-mark" aria-hidden="true">g</span>
+            <span class="brand-copy">
+              <strong>groww</strong>
+              <small>Facts assistant</small>
+            </span>
+          </a>
+          <button class="rail-close" id="rail-close" type="button" aria-label="Close menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
 
-        <div class="side-block">
-          <p class="side-label">How it works</p>
+        <button class="btn-new" id="new-chat" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          New chat
+        </button>
+
+        <nav class="rail-nav" aria-label="Assistant navigation">
+          <button class="rail-link" id="sources-open" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19V5.5"/></svg>
+            <span>Sources</span>
+            <span class="rail-count">5</span>
+          </button>
+        </nav>
+
+        <div class="rail-section">
+          <p class="rail-label">In scope</p>
+          <button class="scheme" type="button" data-question="What is the total AUM of HDFC Mutual Fund?">
+            <span class="scheme-mark" data-tone="amc">A</span>
+            <span class="scheme-name">HDFC Mutual Fund</span>
+            <span class="scheme-tag">AMC</span>
+          </button>
+          <button class="scheme" type="button" data-question="What is the expense ratio of HDFC Large Cap Fund?">
+            <span class="scheme-mark" data-tone="large">L</span>
+            <span class="scheme-name">HDFC Large Cap</span>
+            <span class="scheme-tag">Large</span>
+          </button>
+          <button class="scheme" type="button" data-question="What is the expense ratio of HDFC Flexi Cap Fund?">
+            <span class="scheme-mark" data-tone="flexi">F</span>
+            <span class="scheme-name">HDFC Flexi Cap</span>
+            <span class="scheme-tag">Flexi</span>
+          </button>
+          <button class="scheme" type="button" data-question="What is the lock-in period for HDFC ELSS Tax Saver Fund?">
+            <span class="scheme-mark" data-tone="elss">E</span>
+            <span class="scheme-name">HDFC ELSS Tax Saver</span>
+            <span class="scheme-tag">ELSS</span>
+          </button>
+          <button class="scheme" type="button" data-question="What is the expense ratio of HDFC Mid Cap Fund?">
+            <span class="scheme-mark" data-tone="mid">M</span>
+            <span class="scheme-name">HDFC Mid Cap</span>
+            <span class="scheme-tag">Mid</span>
+          </button>
+        </div>
+
+        <div class="rail-section rail-pipe">
+          <p class="rail-label">How it works</p>
           <ol class="pipe">
-            <li><span class="pipe-num">1</span><span>Loading<em>5 official pages</em></span></li>
-            <li><span class="pipe-num">2</span><span>Chunking<em>fact cards + sections</em></span></li>
-            <li><span class="pipe-num">3</span><span>Embedding<em>all-MiniLM-L6-v2</em></span></li>
-            <li><span class="pipe-num">4</span><span>Retrieval<em>ChromaDB cosine</em></span></li>
-            <li><span class="pipe-num">5</span><span>Answer<em>Groq + one citation</em></span></li>
+            <li><span class="pipe-step">1</span><span class="pipe-text">Loading<em>5 official pages</em></span></li>
+            <li><span class="pipe-step">2</span><span class="pipe-text">Chunking<em>fact cards + sections</em></span></li>
+            <li><span class="pipe-step">3</span><span class="pipe-text">Embedding<em>all-MiniLM-L6-v2</em></span></li>
+            <li><span class="pipe-step">4</span><span class="pipe-text">Retrieval<em>ChromaDB cosine</em></span></li>
+            <li><span class="pipe-step">5</span><span class="pipe-text">Answer<em>Groq · one citation</em></span></li>
           </ol>
         </div>
 
-        <div class="side-note">
-          <strong>Facts-only.</strong> No investment advice. Every answer cites one official
-          Groww page.
+        <div class="rail-foot">
+          <span class="pill-facts"><span class="pill-dot"></span>Facts-only</span>
+          <p>No investment advice. Answers come from official Groww pages for HDFC Mutual Fund schemes.</p>
         </div>
       </aside>
 
       <main class="main">
         <header class="topbar">
-          <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false">
+          <button class="icon-btn menu" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
-          <div class="topbar-brand">
-            <span class="brand-mark small" aria-hidden="true">g</span>
-            <span class="topbar-title">MF Facts Assistant</span>
-            <span class="badge">Facts-only</span>
+
+          <div class="crumb">
+            <span class="crumb-title">HDFC Mutual Fund</span>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span class="crumb-sub">Facts assistant</span>
           </div>
-          <div class="topbar-actions">
-            <span class="status"><span class="dot"></span><span id="status-text">5 official pages</span></span>
-            <button class="new-chat" id="new-chat" type="button">New chat</button>
+
+          <div class="top-actions">
+            <span class="status" title="Retrieval index status">
+              <span class="dot"></span>
+              <span id="status-text">Connecting…</span>
+            </span>
+            <button class="icon-btn" id="sources-top" type="button" aria-label="View official sources" title="Official sources">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19V5.5"/></svg>
+            </button>
+            <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light theme">
+              <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+              <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
           </div>
         </header>
 
-        <div class="chat-scroll" id="chat-scroll">
+        <div class="thread" id="chat-scroll">
           <section class="welcome" id="welcome">
-            <div class="hero-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.4-.7L3 21l1.8-5.1A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
+            <div class="hero-mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7.5 4.5v9L12 21l-7.5-4.5v-9z"/>
+                <path d="M12 12l7.5-4.5M12 12v9M12 12L4.5 7.5"/>
+              </svg>
             </div>
-            <p class="eyebrow">HDFC Mutual Fund · facts only</p>
-            <h1>Ask about HDFC Mutual Fund schemes</h1>
+            <p class="eyebrow">HDFC Mutual Fund · 5 official pages</p>
+            <h1>Ask a fact.<br />Get the source.</h1>
             <p class="welcome-sub">
               Expense ratio, exit load, minimum SIP, ELSS lock-in, riskometer, benchmark and
-              statements — answered from five official Groww pages, with a source link every time.
+              statements — answered only from Groww's official scheme pages, with one citation
+              every time.
             </p>
+
             <div class="examples">
               <button class="example" type="button" data-question="What is the expense ratio of HDFC Flexi Cap Fund?">
                 <span class="example-tag">Expense ratio</span>
                 <span class="example-q">What is the expense ratio of HDFC Flexi Cap Fund?</span>
-                <span class="example-arrow">Ask this →</span>
+                <span class="example-go" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+                </span>
               </button>
               <button class="example" type="button" data-question="What is the lock-in period for HDFC ELSS Tax Saver Fund?">
                 <span class="example-tag">ELSS lock-in</span>
                 <span class="example-q">What is the lock-in period for HDFC ELSS Tax Saver Fund?</span>
-                <span class="example-arrow">Ask this →</span>
+                <span class="example-go" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+                </span>
               </button>
               <button class="example" type="button" data-question="How do I download my capital gains statement?">
                 <span class="example-tag">Statements</span>
                 <span class="example-q">How do I download my capital gains statement?</span>
-                <span class="example-arrow">Ask this →</span>
+                <span class="example-go" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+                </span>
               </button>
             </div>
-            <p class="welcome-note">Facts-only. No investment advice.</p>
+
+            <div class="welcome-foot">
+              <span class="pill-facts"><span class="pill-dot"></span>Facts-only. No investment advice.</span>
+              <span class="welcome-meta">Every answer cites one official Groww page</span>
+            </div>
           </section>
 
           <div class="messages" id="messages" aria-live="polite"></div>
         </div>
 
-        <div class="composer-wrap">
+        <div class="dock">
+          <div class="chip-row" id="chip-row" role="group" aria-label="Suggested questions">
+            <button class="chip" type="button" data-fill="What is the exit load of HDFC Large Cap Fund?">Exit load</button>
+            <button class="chip" type="button" data-fill="What is the minimum SIP for HDFC Mid Cap Fund?">Minimum SIP</button>
+            <button class="chip" type="button" data-fill="What is the riskometer level of HDFC Flexi Cap Fund?">Riskometer</button>
+            <button class="chip" type="button" data-fill="What is the benchmark of HDFC ELSS Tax Saver Fund?">Benchmark</button>
+          </div>
+
           <form class="composer" id="composer">
             <label class="sr-only" for="input">Ask a question about an HDFC Mutual Fund scheme</label>
+            <span class="composer-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+            </span>
             <textarea
               id="input"
               rows="1"
               maxlength="600"
-              placeholder="Ask about expense ratio, exit load, lock-in…"
+              placeholder="Ask a fact about a scheme…"
               autocomplete="off"
+              spellcheck="false"
             ></textarea>
             <button class="send" id="send" type="submit" aria-label="Send question">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
             </button>
           </form>
+
           <p class="disclaimer">
-            <strong>Facts-only. No investment advice.</strong> Answers come from official Groww
-            pages for HDFC Mutual Fund schemes. Never share PAN, Aadhaar, account numbers, OTPs,
-            emails or phone numbers.
+            <strong>Facts-only. No investment advice.</strong>
+            <span class="disclaimer-sep">·</span>
+            Never share PAN, Aadhaar, account numbers, OTPs, emails or phone numbers.
           </p>
         </div>
       </main>
     </div>
 
     <div class="scrim" id="scrim"></div>
+
+    <aside class="drawer" id="sources-drawer" aria-hidden="true" aria-label="Official sources" inert>
+      <div class="drawer-head">
+        <div>
+          <p class="drawer-eyebrow">Corpus</p>
+          <h2>Official sources</h2>
+        </div>
+        <button class="icon-btn" id="sources-close" type="button" aria-label="Close sources">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="drawer-note">
+        These five Groww pages are the only sources indexed. No other site or internal link is
+        followed.
+      </p>
+      <ul class="source-list">
+        <li><a href="https://groww.in/mutual-funds/amc/hdfc-mutual-funds" target="_blank" rel="noopener noreferrer"><span class="source-num">01</span><span class="source-body"><strong>HDFC Mutual Fund</strong><small>AMC overview</small></span><span class="source-out" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth" target="_blank" rel="noopener noreferrer"><span class="source-num">02</span><span class="source-body"><strong>HDFC Large Cap Fund</strong><small>Direct · Growth</small></span><span class="source-out" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://groww.in/mutual-funds/hdfc-equity-fund-direct-growth" target="_blank" rel="noopener noreferrer"><span class="source-num">03</span><span class="source-body"><strong>HDFC Flexi Cap Fund</strong><small>Direct · Growth</small></span><span class="source-out" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://groww.in/mutual-funds/hdfc-elss-tax-saver-fund-direct-plan-growth" target="_blank" rel="noopener noreferrer"><span class="source-num">04</span><span class="source-body"><strong>HDFC ELSS Tax Saver</strong><small>Direct · Growth</small></span><span class="source-out" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth" target="_blank" rel="noopener noreferrer"><span class="source-num">05</span><span class="source-body"><strong>HDFC Mid Cap Fund</strong><small>Direct · Growth</small></span><span class="source-out" aria-hidden="true">↗</span></a></li>
+      </ul>
+      <div class="drawer-foot">
+        <p>Advice and performance questions are declined; refusals link to SEBI Investor Education.</p>
+        <a class="drawer-link" href="https://investor.sebi.gov.in/" target="_blank" rel="noopener noreferrer">investor.sebi.gov.in ↗</a>
+      </div>
+    </aside>
+
     <script src="/static/app.js"></script>
   </body>
 </html>

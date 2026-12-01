@@ -6,9 +6,11 @@ lock-in, riskometer, benchmark or statements. Every answer carries **one clear
 source link**, a **"Last updated from sources"** date and at most **three
 sentences**. No investment advice, no performance claims, no PII.
 
-The UI is a clean Claude/ChatGPT-style chat: welcome line, three example
-questions, the note **"Facts-only. No investment advice."**, answers on top and
-the composer pinned to the bottom.
+The UI is a dark-first, Groww-inspired chat with a light theme toggle: a welcome
+headline, three example questions, the note **"Facts-only. No investment advice."**,
+answers above and the composer pinned to the bottom. Every answer renders one
+source card, the "Last updated from sources" date and an expandable trace of the
+five RAG stages.
 
 ---
 
@@ -41,6 +43,28 @@ $env:PYTHONIOENCODING="utf-8"
 Open **http://localhost:8000**.
 
 On macOS/Linux the same commands use `.venv/bin/python`.
+
+### Interface
+
+- **Dark by default, light on one click.** The theme toggle lives in the top bar
+  and the choice persists in `localStorage`; with no saved choice the UI follows
+  `prefers-color-scheme`.
+- **Self-hosted type.** Inter (variable, SIL OFL 1.1) is served from
+  `web/fonts/`, so the UI needs no network font request. See
+  `web/fonts/LICENSE.txt`.
+- **Left rail** — new chat, official sources, the five in-scope schemes, and a
+  numbered walkthrough of the five RAG stages. It collapses into a drawer below
+  1120 px.
+- **Thread** — user bubbles on the right; assistant replies as text blocks with a
+  brand avatar, a single source card, the fetch date, a copy action and a
+  collapsible "How this answer was built" trace.
+- **Sources drawer** — the five indexed Groww URLs, plus the SEBI education link
+  used by refusals.
+- **Composer** — character-limited input, quick topic chips, Enter to send,
+  Shift+Enter for a new line, and the standing disclaimer underneath.
+
+All motion respects `prefers-reduced-motion`, every control has a visible focus
+ring, and the layout is verified at 1280 px, 1024 px and 390 px.
 
 ### Extractive mode (no API key)
 
@@ -237,7 +261,7 @@ growwchatbot/
 │  ├─ ingest.py                 run stages individually or all
 │  ├─ retrieve.py               inspect retrieval without an LLM
 │  └─ smoke_test.py             12 end-to-end checks
-├─ web/                         index.html, styles.css, app.js, favicon.svg
+├─ web/                         index.html, styles.css, app.js, favicon.svg, fonts/
 ├─ docs/                        problem statement + architecture
 ├─ data/                        raw HTML, cleaned text, chunks, ChromaDB
 ├─ requirements.txt
