@@ -80,8 +80,11 @@ no ingest step — clone, install and start the FastAPI app. On a read-only
 filesystem (Vercel, Lambda) `groww_rag/runtime.py` copies the Chroma index to the
 platform temp directory on first use and points the ONNX cache there too. The very
 first query on a fresh instance may take ~20 s while all-MiniLM-L6-v2 (~90 MB)
-downloads; after that it is cached for the instance. Hosts with a normal disk
-(Render, Fly, a VPS) skip both copies.
+downloads; after that it is cached for the instance. The model is streamed
+straight out of the archive during extraction, so the peak footprint is ~90 MB
+instead of ~173 MB — Vercel's `/tmp` has only ~120 MB free once its own
+dependency cache is mounted, and the two-pass download used to fail with
+`ENOSPC`. Hosts with a normal disk (Render, Fly, a VPS) skip both copies.
 
 ---
 
