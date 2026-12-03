@@ -14,7 +14,7 @@ from typing import Any
 
 from .config import INDEX_MANIFEST_PATH, ROOT, Settings, get_settings
 from .models import Chunk
-from .runtime import writable_chroma_dir, writable_embedder_cache
+from .runtime import writable_chroma_dir, writable_embedder_cache, ensure_onnx_model
 
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 EMBEDDING_DIM = 384
@@ -35,6 +35,7 @@ def get_embedder():
 
     cache = writable_embedder_cache(ONNXMiniLM_L6_V2.DOWNLOAD_PATH)
     if cache is not None:
+        ensure_onnx_model(cache)
         ONNXMiniLM_L6_V2.DOWNLOAD_PATH = cache
     return ONNXMiniLM_L6_V2()
 

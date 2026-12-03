@@ -74,6 +74,21 @@ def diagnose() -> dict:
         except Exception as exc:  # noqa: BLE001 - diagnostic only
             out[f"{label}_error"] = f"{type(exc).__name__}: {exc}"[:160]
     try:
+        entries = []
+        for name in os.listdir("/tmp")[:200]:
+            item = Path("/tmp") / name
+            try:
+                if item.is_dir():
+                    size = sum(f.stat().st_size for f in item.rglob("*") if f.is_file())
+                else:
+                    size = item.stat().st_size
+            except OSError:
+                size = 0
+            entries.append([name, size // (1024 * 1024)])
+        out["tmp_entries"] = sorted(entries, key=lambda entry: -entry[1])[:6]
+    except Exception as exc:  # noqa: BLE001 - diagnostic only
+        out["tmp_entries_error"] = f"{type(exc).__name__}: {exc}"[:160]
+    try:
         from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 
         from groww_rag.runtime import writable_embedder_cache
