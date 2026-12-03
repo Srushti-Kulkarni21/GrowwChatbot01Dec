@@ -1,0 +1,8 @@
+# Keep generated binary artifacts byte-for-byte as produced by Chroma/ONNX.
+# core.autocrlf=true on Windows otherwise tries to normalise line endings in
+# these files on every commit.
+data/chroma/** -text
+data/processed/** -text
+*.bin binary
+*.sqlite3 binary
+*.onnx binary
