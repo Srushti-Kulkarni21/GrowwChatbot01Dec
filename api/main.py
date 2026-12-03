@@ -62,7 +62,29 @@ def diagnose() -> dict:
         "python": sys.version.split()[0],
         "platform": platform.platform()[:100],
         "cwd": os.getcwd(),
+        "home": os.environ.get("HOME", ""),
     }
+    for label, path in (("tmp", "/tmp"), ("home", os.path.expanduser("~"))):
+        try:
+            import shutil
+
+            usage = shutil.disk_usage(path)
+            out[f"{label}_free_mb"] = usage.free // (1024 * 1024)
+            out[f"{label}_total_mb"] = usage.total // (1024 * 1024)
+        except Exception as exc:  # noqa: BLE001 - diagnostic only
+            out[f"{label}_error"] = f"{type(exc).__name__}: {exc}"[:160]
+    try:
+        from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
+
+        from groww_rag.runtime import writable_embedder_cache
+
+        cache = writable_embedder_cache(ONNXMiniLM_L6_V2.DOWNLOAD_PATH)
+        out["onnx_cache"] = str(cache or ONNXMiniLM_L6_V2.DOWNLOAD_PATH)
+        out["onnx_model_present"] = (
+            (cache or ONNXMiniLM_L6_V2.DOWNLOAD_PATH) / "onnx" / "model.onnx"
+        ).exists()
+    except Exception as exc:  # noqa: BLE001 - diagnostic only
+        out["onnx_cache_error"] = f"{type(exc).__name__}: {exc}"[:160]
     try:
         out["chroma_dir"] = str(writable_chroma_dir(pipeline.settings.chroma_dir))
     except Exception as exc:  # noqa: BLE001 - diagnostic only
