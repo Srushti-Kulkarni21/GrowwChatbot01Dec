@@ -14,7 +14,11 @@ five RAG stages.
 
 ---
 
-## Quick start
+## Setup
+
+**Prerequisites:** Python 3.12, disk space for ChromaDB plus the ~90 MB ONNX
+embedding model, and optionally a Groq API key. No Node.js or separate frontend
+build is needed — FastAPI serves the static UI from `web/`.
 
 The project was set up with a local Python 3.12 virtual environment. From
 `growwchatbot/`:
@@ -88,7 +92,7 @@ dependency cache is mounted, and the two-pass download used to fail with
 
 ---
 
-## Corpus — exactly five pages
+## Scope — exactly five pages
 
 | # | Page | URL |
 |---|------|-----|
@@ -278,7 +282,7 @@ growwchatbot/
 ├─ scripts/
 │  ├─ ingest.py                 run stages individually or all
 │  ├─ retrieve.py               inspect retrieval without an LLM
-│  └─ smoke_test.py             12 end-to-end checks
+│  └─ smoke_test.py             18 end-to-end checks
 ├─ web/                         index.html, styles.css, app.js, favicon.svg, fonts/
 ├─ docs/                        problem statement + architecture
 ├─ data/                        raw HTML, cleaned text, chunks, ChromaDB
@@ -288,17 +292,51 @@ growwchatbot/
 
 ---
 
-## Privacy and limitations
+## Privacy
 
-- **No PII.** The API does not log message text; PII guardrails run before
-  retrieval. Nothing is stored per conversation.
+- **No PII.** PAN, Aadhaar, account numbers, OTPs, emails and phone numbers are
+  rejected before retrieval and the matched value is never echoed back. The API
+  does not log message text.
+- **No conversation storage.** History lives in the browser for follow-up
+  context and is sent only with the current request; nothing is persisted
+  server-side.
 - **No performance claims.** Return tables are intentionally excluded at
-  chunking time.
-- **No live data.** Facts reflect the pages as fetched at ingest time; re-run
-  `scripts.ingest --force` to refresh. The UI shows the source fetch date.
-- **Five pages only.** The assistant will decline other AMCs, other schemes and
-  unrelated topics rather than answer from outside knowledge.
-- **One scheme per answer.** Multi-scheme comparisons are split into separate
-  questions so each answer stays tied to a single official page.
+  chunking time, so the assistant cannot quote or compare returns.
 
-See [`docs/architecture.md`](docs/architecture.md) for the detailed design.
+## Known limits
+
+- **Five pages only.** The assistant covers the HDFC Mutual Fund AMC overview
+  and the Direct Growth pages for Large Cap, Flexi Cap, ELSS Tax Saver and Mid
+  Cap. Other AMCs, other HDFC schemes and unrelated topics are declined rather
+  than answered from outside knowledge.
+- **Point-in-time data.** Facts reflect the pages as fetched on **29 Nov 2026**
+  (81 chunks). There is no live NAV, AUM or return feed; re-run
+  `.venv\Scripts\python.exe -m scripts.ingest --force` to refresh, then re-run
+  the smoke test.
+- **Statements are partial.** The indexed pages list AMC/RTA contacts but do not
+  contain a step-by-step capital-gains statement download guide, so the
+  assistant returns the contacts and says the walkthrough is not on the page.
+- **One scheme per answer.** Multi-scheme questions are split into separate
+  questions so every answer stays tied to a single official page; comparisons
+  are not produced.
+- **Extractive demo mode by default.** With `GROQ_API_KEY` empty, answers are
+  composed directly from retrieved chunks and read tersely. The Groq path is
+  optional and uses the same guardrails and citation checks.
+- **English and typed questions only.** There is no voice input, translation or
+  multilingual retrieval.
+- **Serverless cold start.** The first query on a fresh Vercel instance can take
+  ~20 s while the ~90 MB ONNX model downloads to `/tmp`; later queries on that
+  instance are fast.
+- **Public demo.** There is no authentication, per-user quota or rate limiting;
+  it is intended for evaluation, not production traffic.
+- **Parsing depends on page structure.** Groww markup changes can drop a fact or
+  a coverage note; re-ingest and run the smoke test after any refresh.
+
+## Documentation
+
+- [Sample Q&A](docs/sample-qa.md) — ten real questions with the assistant's
+  verbatim answers and source links.
+- [Disclaimer snippet](docs/disclaimer.md) — the exact facts-only / no-advice
+  wording used in the UI and API.
+- [Architecture](docs/architecture.md) — detailed design, retrieval scoring and
+  deployment notes.
