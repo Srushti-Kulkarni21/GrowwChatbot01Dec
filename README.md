@@ -52,9 +52,8 @@ On macOS/Linux the same commands use `.venv/bin/python`.
 - **Self-hosted type.** Inter (variable, SIL OFL 1.1) is served from
   `web/fonts/`, so the UI needs no network font request. See
   `web/fonts/LICENSE.txt`.
-- **Left rail** — new chat, official sources, the five in-scope schemes, and a
-  numbered walkthrough of the five RAG stages. It collapses into a drawer below
-  1120 px.
+- **Left rail** — new chat, official sources and the five in-scope schemes. It
+  collapses into a drawer below 1120 px.
 - **Thread** — user bubbles on the right; assistant replies as text blocks with a
   brand avatar, a single source card, the fetch date, a copy action and a
   collapsible "How this answer was built" trace.
