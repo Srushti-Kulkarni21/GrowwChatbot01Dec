@@ -49,6 +49,36 @@ def health() -> dict:
     return pipeline.health()
 
 
+@app.get("/api/diagnose")
+def diagnose() -> dict:
+    """Temporary deployment self-test: reports which retrieval stage fails."""
+    import os
+    import platform
+
+    from groww_rag.runtime import writable_chroma_dir
+    from groww_rag.stage3_embedding import get_collection, get_embedder
+
+    out: dict = {
+        "python": sys.version.split()[0],
+        "platform": platform.platform()[:100],
+        "cwd": os.getcwd(),
+    }
+    try:
+        out["chroma_dir"] = str(writable_chroma_dir(pipeline.settings.chroma_dir))
+    except Exception as exc:  # noqa: BLE001 - diagnostic only
+        out["chroma_dir_error"] = f"{type(exc).__name__}: {exc}"[:300]
+    try:
+        out["collection_count"] = get_collection().count()
+    except Exception as exc:  # noqa: BLE001 - diagnostic only
+        out["chroma_error"] = f"{type(exc).__name__}: {exc}"[:300]
+    try:
+        vectors = get_embedder()(["diagnostic"])
+        out["embedding_dim"] = len(vectors[0])
+    except Exception as exc:  # noqa: BLE001 - diagnostic only
+        out["embedding_error"] = f"{type(exc).__name__}: {exc}"[:300]
+    return out
+
+
 @app.get("/api/sources")
 def sources() -> dict:
     return {
