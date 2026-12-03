@@ -118,11 +118,16 @@ class ChatPipeline:
         ]
 
     def _guard_response(self, guard: GuardResult) -> dict:
+        trace = None
+        if guard.kind == "about":
+            trace = self._static_trace()
+            trace[-1] = {"stage": "Answer", "detail": "Built-in introduction", "ms": 0}
         return self._respond(
             guard.reply or "",
             guard.kind,
             guard.citation_url or AMC_SOURCE.url,
             guard.citation_title or AMC_SOURCE.title,
+            trace=trace,
         )
 
     def answer(self, message: str, history: list[dict] | None = None) -> dict:

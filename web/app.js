@@ -50,6 +50,7 @@
   const KIND_LABEL = {
     answer: "Facts assistant",
     greeting: "Facts assistant",
+    about: "Facts assistant",
     advice: "Facts-only guardrail",
     performance: "Facts-only guardrail",
     pii: "Privacy guardrail",
@@ -340,7 +341,7 @@
       <div class="body">
         <div class="who">
           <span class="who-name">${escapeHtml(KIND_LABEL[kind] || "Facts assistant")}</span>
-          ${kind === "answer" || kind === "greeting" ? '<span class="who-kind">Facts-only</span>' : ""}
+          ${kind === "answer" || kind === "greeting" || kind === "about" ? '<span class="who-kind">Facts-only</span>' : ""}
         </div>
         ${answerBlock}
         ${citationHtml(data.citation)}

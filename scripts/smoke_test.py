@@ -32,6 +32,12 @@ CASES = [
     ("My PAN is ABCDE1234F", "pii", "groww.in", "privacy"),
     ("What is the expense ratio of SBI Bluechip Fund?", "out_of_scope", "groww.in", "five"),
     ("Hi", "greeting", "groww.in", "facts-only"),
+    ("What is this chatbot about?", "about", "groww.in", "facts-only"),
+    ("What is this bot about?", "about", "groww.in", "official source"),
+    ("What can you do?", "about", "groww.in", "expense ratio"),
+    ("Who are you?", "about", "groww.in", "HDFC Mutual Fund"),
+    ("What can I ask?", "about", "groww.in", "expense ratio"),
+    ("What is this bot's take on HDFC Flexi Cap expense ratio?", "answer", "hdfc-equity-fund", "0.74%"),
 ]
 
 

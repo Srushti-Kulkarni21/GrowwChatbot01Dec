@@ -167,12 +167,16 @@ Before retrieval, guardrails run in this order:
 
 1. **PII** — PAN, Aadhaar, account numbers, OTPs, emails, phone numbers are
    rejected and never echoed back.
-2. **Advice** — "Should I buy/sell?", "best fund", "portfolio", "safe?" get a
+2. **About** — questions about the assistant itself ("what is this chatbot
+   about?", "what can you do?", "who are you?") get a short introduction: the
+   five-page scope, what it can answer, how sources are cited, and what it
+   refuses. Named schemes or fields always go through retrieval instead.
+3. **Advice** — "Should I buy/sell?", "best fund", "portfolio", "safe?" get a
    polite facts-only reply plus SEBI Investor Education.
-3. **Performance** — returns/CAGR/XIRR/performance questions are refused and
+4. **Performance** — returns/CAGR/XIRR/performance questions are refused and
    pointed to the official scheme page.
-4. **Greeting** — a short welcome with suggested facts.
-5. **Scope** — other AMCs and unrelated topics are declined; the five-page
+5. **Greeting** — a short welcome with suggested facts.
+6. **Scope** — other AMCs and unrelated topics are declined; the five-page
    scope is stated.
 
 Answers are capped at three sentences. The LLM's URL is validated against the
@@ -236,9 +240,11 @@ $env:PYTHONIOENCODING="utf-8"
 .venv\Scripts\python.exe -m scripts.smoke_test
 ```
 
-The smoke test covers 12 end-to-end checks: five factual fields, statement
+The smoke test covers 18 end-to-end checks: five factual fields, statement
 coverage, advice refusal, performance refusal, PII refusal, out-of-scope AMC,
-and greeting. Expected result: **12/12 checks passed**.
+greeting, five questions about the assistant itself, and one check that a
+scheme question phrased as a meta question still retrieves the fact. Expected
+result: **18/18 checks passed**.
 
 Useful demo questions:
 
@@ -266,7 +272,7 @@ growwchatbot/
 │  ├─ stage2_chunking.py        fact cards, sections, coverage notes
 │  ├─ stage3_embedding.py       all-MiniLM-L6-v2 + ChromaDB
 │  ├─ stage4_retrieval.py       scheme/field detection + hybrid search
-│  ├─ guards.py                 PII, advice, performance, scope
+│  ├─ guards.py                 PII, advice, performance, intro, scope
 │  ├─ stage5_generation.py      Groq + extractive fallback + citation rules
 │  └─ pipeline.py               orchestration, trace, response shape
 ├─ scripts/

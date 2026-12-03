@@ -1,7 +1,7 @@
 """Guardrails that run before retrieval.
 
-Order matters: PII is checked first and is never echoed back. Then advice,
-performance, greetings and finally scope.
+Order matters: PII is checked first and is never echoed back. Then questions
+about the assistant itself, advice, performance, greetings and finally scope.
 """
 
 from __future__ import annotations
@@ -80,6 +80,25 @@ GREETING_RE = re.compile(
     re.I,
 )
 
+# Questions about the assistant itself ("what is this bot about?", "what can
+# you do?"). They are deliberately narrow: anything that names a scheme or a
+# fact field goes through retrieval instead.
+ABOUT_PATTERNS = (
+    r"\bwhat\s+(is|are)\s+(this|the)\s+(chat\s?bot|bot|assistant|app|application|"
+    r"site|website|tool|service)\b",
+    r"\bwhat\s+(is|are)\s+(this|the)\s+(groww\s+)?(facts\s+)?(chat\s?bot|bot|assistant)\b",
+    r"\bwhat\s+is\s+groww\s*chat\s?bot\b",
+    r"\bwhat\s+does\s+groww\s*chat\s?bot\s+do\b",
+    r"\bwhat\s+(is|are)\s+you\b",
+    r"\bwho\s+(are|r)\s+you\b",
+    r"\bwho\s+(made|built|created)\s+you\b",
+    r"\bwhat\s+can\s+you\s+do\b",
+    r"\bwhat\s+(can|does)\s+(this|the)\s+(chat\s?bot|bot|assistant|app|tool)\s+do\b",
+    r"\bwhat\s+(can|should|could)\s+i\s+ask\b",
+    r"\bhow\s+(do|does)\s+(you|this\s+(chat\s?bot|bot|assistant|app|tool))\s+work\b",
+    r"\btell\s+me\s+about\s+(this|the|your)\s+(chat\s?bot|bot|assistant|app|service|tool)\b",
+)
+
 PII_REPLY = (
     "For your privacy, I can't accept or store PAN, Aadhaar, account numbers, "
     "OTPs, emails or phone numbers. Please remove those details and ask your "
@@ -106,11 +125,20 @@ GREETING_REPLY = (
     "official Groww pages. Try asking about expense ratio, exit load, minimum "
     "SIP, ELSS lock-in or a scheme's benchmark."
 )
+ABOUT_REPLY = (
+    "I'm a facts-only assistant for HDFC Mutual Fund, built on five official "
+    "Groww pages: the AMC overview and the Direct Growth pages for Large Cap, "
+    "Flexi Cap, ELSS Tax Saver and Mid Cap. Ask me about expense ratio, exit "
+    "load, minimum SIP, lock-in, riskometer, benchmark or statements — I "
+    "retrieve the relevant passage and answer with one official source and its "
+    "last-updated date. I don't give investment advice, discuss returns, or "
+    "accept personal data."
+)
 
 
 @dataclass
 class GuardResult:
-    kind: str  # ok | pii | advice | performance | out_of_scope | greeting | too_long
+    kind: str  # ok | pii | advice | performance | out_of_scope | greeting | about | too_long
     reply: str | None = None
     citation_url: str | None = None
     citation_title: str | None = None
@@ -148,6 +176,10 @@ def is_greeting(text: str) -> bool:
     return bool(GREETING_RE.match(text))
 
 
+def is_about(text: str) -> bool:
+    return _matches(ABOUT_PATTERNS, text)
+
+
 def is_out_of_scope(text: str, scheme: Source | None, field: str | None) -> bool:
     # Another AMC is out of scope even when the question names a valid field
     # (e.g. "expense ratio of SBI Bluechip Fund").
@@ -178,6 +210,13 @@ def check(message: str, scheme: Source | None, field: str | None, settings: Sett
     if detect_pii(message):
         url, title = _amc()
         return GuardResult("pii", PII_REPLY, url, title)
+
+    # Meta questions come before advice so "what should I ask you?" gets an
+    # introduction. They only fire when no scheme or fact field is named, so
+    # "should I buy HDFC Mid Cap?" still reaches the advice guardrail.
+    if scheme is None and field is None and is_about(message):
+        url, title = _amc()
+        return GuardResult("about", ABOUT_REPLY, url, title)
 
     if is_advice(message):
         return GuardResult("advice", ADVICE_REPLY, EDUCATION_URL, EDUCATION_TITLE)

@@ -17,7 +17,7 @@ FastAPI (api/main.py)
 ChatPipeline (groww_rag/pipeline.py)
    │
    ├─ 0. Guardrails ............ guards.py
-   │     PII → advice → performance → greeting → scope
+   │     PII → about → advice → performance → greeting → scope
    │
    ├─ 1. Loading ............... stage1_loading.py   (at ingest time)
    ├─ 2. Chunking .............. stage2_chunking.py  (at ingest time)
@@ -198,18 +198,22 @@ Runs **before** retrieval and generation. Order is intentional:
 1. **Length** — over 600 characters gets a short request to narrow the question.
 2. **PII** — email, PAN (`ABCDE1234F`), Aadhaar, OTP context, Indian phone
    numbers, 9–18 digit account numbers. The matched value is never echoed.
-3. **Advice** — `should I`, `buy/sell/hold`, `recommend`, `best fund`,
+3. **About** — "what is this chatbot about?", "what can you do?", "who are
+   you?", "how do you work?". A short introduction covering the five-page
+   scope, example facts, how answers are sourced, and what is refused. Skipped
+   when the message names a scheme or a fact field, so those still retrieve.
+4. **Advice** — `should I`, `buy/sell/hold`, `recommend`, `best fund`,
    `better`, `portfolio`, `allocation`, `safe to invest`, `guarantee`, …
    Reply + SEBI Investor Education link.
-4. **Performance** — `returns` (except "Total Return Index"), CAGR, XIRR,
+5. **Performance** — `returns` (except "Total Return Index"), CAGR, XIRR,
    annualised, performance, profit, "how much will…". Reply + the relevant
    official scheme page.
-5. **Greeting** — short welcome + AMC page.
-6. **Scope** — another AMC name (SBI, ICICI, Axis, …) or no mutual-fund
+6. **Greeting** — short welcome + AMC page.
+7. **Scope** — another AMC name (SBI, ICICI, Axis, …) or no mutual-fund
    vocabulary at all. Reply + AMC page.
 
 `kind` values returned by the API: `answer`, `advice`, `performance`, `pii`,
-`greeting`, `out_of_scope`, `not_found`, `too_long`, `scope`.
+`greeting`, `about`, `out_of_scope`, `not_found`, `too_long`, `scope`.
 
 ---
 
@@ -289,15 +293,15 @@ different local port; there are no credentials or cookies.
 `web/index.html`, `web/styles.css`, `web/app.js`.
 
 - Two-column desktop layout: 292 px sidebar, chat column, sticky composer.
-- Sidebar: Groww mark, five in-scope pages, the five RAG stages, facts-only note.
+- Sidebar: Groww mark, five in-scope pages, facts-only note.
 - Welcome: headline, explanation, three example cards, disclaimer line.
 - Chat: user bubble right, assistant card left, source card, "Last updated from
   sources", copy button, collapsible **"How this answer was built"** with stage
   timings and retrieved snippets.
 - Refusals get an amber treatment and a guardrail label.
 - Mobile: sidebar becomes an off-canvas drawer with a scrim.
-- No `localStorage`; conversation history lives in memory and is sent only as
-  short context for follow-ups.
+- Conversation history lives in memory and is sent only as short context for
+  follow-ups; only the light/dark theme preference is saved in `localStorage`.
 - All model-provided text is escaped before insertion; only a tiny markdown
   subset (`**bold**`, `` `code` ``, paragraphs) is rendered.
 
